@@ -9,10 +9,22 @@ class Pengajuan extends Model
 {
     use HasFactory;
 
-    // Mengizinkan kolom-kolom ini untuk diisi data
     protected $fillable = [
-        'user_id', 'nama_lengkap', 'alamat_lengkap', 
-        'no_whatsapp', 'ktp', 'dokumen_pendukung', 
-        'status', 'catatan_admin'
+        'no_resi', 
+        'user_id',
+        'nama_lengkap',
+        'alamat_lengkap',
+        'no_whatsapp',
+        'ktp',
+        'kk',
+        'dokumen_pendukung',
+        'status',
+        'catatan_admin',
+        'foto_pemasangan'
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

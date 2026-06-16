@@ -13,6 +13,7 @@ return new class extends Migration
 {
     Schema::create('pengajuans', function (Blueprint $table) {
         $table->id();
+        $table->string('no_resi')->unique();
         $table->foreignId('user_id')->constrained()->onDelete('cascade'); // Menghubungkan ke tabel users (si b)
         $table->string('nama_lengkap');
         $table->text('alamat_lengkap');

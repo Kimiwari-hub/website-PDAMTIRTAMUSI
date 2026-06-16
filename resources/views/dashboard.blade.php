@@ -53,9 +53,13 @@
                                     <label class="block text-sm font-bold text-gray-700 mb-2">Unggah Foto KTP</label>
                                     <input type="file" name="ktp" class="w-full bg-white border border-dashed border-gray-300 rounded-2xl p-4 text-xs" required>
                                 </div>
+                                <div class="mt-4">
+                                    <label class="block text-sm font-bold text-gray-700 mb-2">Unggah Foto Kartu Keluarga (KK)</label>
+                                    <input type="file" name="kk" class="w-full bg-white border border-dashed border-gray-300 rounded-2xl p-4 text-xs" required>
+                            </div>
                             </div>
                         </div>
-
+                        
                         <div class="md:col-span-2 pt-6">
                             <button type="submit" class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-black py-4 px-12 rounded-2xl shadow-lg shadow-blue-200 transition-all">
                                 Kirim Pengajuan Sekarang
@@ -64,27 +68,69 @@
                     </form>
                 </div>
 
-                <div x-show="tab === 'status'" x-transition style="display:none">
-                    <h3 class="text-xl font-bold text-gray-900 mb-8">Riwayat Aktivitas</h3>
-                    <div class="overflow-hidden rounded-2xl border border-gray-100">
+<div x-show="tab === 'status'" x-transition style="display:none">
+                    <h3 class="text-xl font-bold text-gray-900 mb-8">Riwayat & Status Pengajuan</h3>
+                    <div class="overflow-x-auto rounded-2xl border border-gray-100">
                         <table class="w-full text-left">
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th class="p-5 text-xs font-bold text-gray-400 uppercase tracking-widest">Tanggal</th>
-                                    <th class="p-5 text-xs font-bold text-gray-400 uppercase tracking-widest">Alamat</th>
+                                    <th class="p-5 text-xs font-bold text-gray-400 uppercase tracking-widest">No. Resi</th>
+                                    <th class="p-5 text-xs font-bold text-gray-400 uppercase tracking-widest">Data Pengajuan</th>
+                                    <th class="p-5 text-xs font-bold text-gray-400 uppercase tracking-widest">Alamat Pemasangan</th>
                                     <th class="p-5 text-xs font-bold text-gray-400 uppercase tracking-widest text-center">Status</th>
+                                    <th class="p-5 text-xs font-bold text-gray-400 uppercase tracking-widest">Catatan & Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-50">
                                 @foreach($riwayat as $item)
-                                <tr class="hover:bg-gray-50/50 transition">
-                                    <td class="p-5 text-sm font-medium text-gray-600">{{ $item->created_at->format('d/m/Y') }}</td>
-                                    <td class="p-5 text-sm font-bold text-gray-900">{{ $item->alamat_lengkap }}</td>
+                                <tr class="hover:bg-gray-50/50 transition pt-2 align-top">
+                                    
+                                    <td class="p-5 text-sm font-bold text-blue-600 font-mono whitespace-nowrap">
+                                        {{ $item->no_resi ?? '-' }}
+                                    </td>
+                                    
+                                    <td class="p-5 text-sm text-gray-600">
+                                        <strong class="text-gray-900">{{ $item->nama_lengkap }}</strong><br>
+                                        <span class="text-xs">WA: {{ $item->no_whatsapp }}</span><br>
+                                        <span class="text-[11px] text-gray-400">Tgl: {{ $item->created_at->format('d/m/Y') }}</span>
+                                    </td>
+                                    
+                                    <td class="p-5 text-sm font-medium text-gray-900">
+                                        {{ $item->alamat_lengkap }}
+                                    </td>
+                                    
                                     <td class="p-5 text-center">
-                                        <span class="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest
-                                            {{ $item->status == 'Pending' ? 'bg-orange-100 text-orange-600' : 'bg-green-100 text-green-600' }}">
+                                        <span class="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest inline-block
+                                            @if($item->status == 'Pending') bg-orange-100 text-orange-600 
+                                            @elseif($item->status == 'Disetujui') bg-green-100 text-green-600 
+                                            @elseif($item->status == 'Proses Pemasangan') bg-purple-100 text-purple-700
+                                            @elseif($item->status == 'Selesai') bg-blue-100 text-blue-700 
+                                            @else bg-red-100 text-red-600 @endif">
                                             {{ $item->status }}
                                         </span>
+                                    </td>
+
+                                    <td class="p-5 text-sm text-gray-600 italic">
+                                        @if($item->catatan_admin)
+                                            <span class="text-gray-800 bg-gray-100 px-2 py-1 rounded text-xs block border-l-4 border-blue-500 mb-2">
+                                                "{{ $item->catatan_admin }}"
+                                            </span>
+                                            
+                                            @if($item->status == 'Pending')
+                                                <a href="{{ route('pengajuan.edit', $item->id) }}" class="inline-block bg-orange-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-orange-600 shadow-sm transition mb-2">
+                                                    Perbaiki Berkas
+                                                </a>
+                                            @endif
+                                        @else
+                                            <span class="text-gray-400 text-xs block mb-2">- Tidak ada catatan -</span>
+                                        @endif
+
+                                        @if($item->foto_pemasangan)
+                                            <a href="{{ asset('storage/' . $item->foto_pemasangan) }}" target="_blank" class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-200 transition mt-1">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                                Lihat Berkas Selesai
+                                            </a>
+                                        @endif
                                     </td>
                                 </tr>
                                 @endforeach
