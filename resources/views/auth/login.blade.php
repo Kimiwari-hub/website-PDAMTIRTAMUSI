@@ -9,8 +9,8 @@
 </head>
 <body class="font-sans antialiased text-gray-900">
 
-    <div class="min-h-screen bg-cover bg-center relative flex items-center justify-center" 
-         style="background-image: url('{{ asset('images/bg-kantor.jpeg') }}');">
+<div class="min-h-screen bg-cover bg-center relative flex items-center justify-center" 
+     style="background-image: url('{{ asset('bg-kantor.jpg') }}');">
         
         <div class="absolute inset-0 bg-black/60 z-0"></div>
 
@@ -19,7 +19,7 @@
             <div class="w-full md:w-1/2 text-white">
                 <div class="mb-8 flex items-center gap-4">
                     <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center overflow-hidden">
-                        <img src="{{ asset('images/logo.png') }}" alt="Logo PDAM" class="w-12 object-contain" onerror="this.style.display='none'">
+                    <img src="{{ asset('logo_pdam.png') }}" alt="Logo PDAM" class="w-12 object-contain" onerror="this.style.display='none'">
                     </div>
                     <div>
                         <h1 class="text-4xl font-bold tracking-wider">PORTAL</h1>
@@ -35,7 +35,7 @@
                     @csrf
 
                     <div class="mb-6 relative">
-                        <label for="email" class="block text-sm font-medium mb-1">Email / No. Sambungan</label>
+                        <label for="email" class="block text-sm font-medium mb-1">Email</label>
                         <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
                                class="w-full bg-transparent border-0 border-b-2 border-gray-300 px-0 py-2 text-white focus:ring-0 focus:border-white transition-colors">
                         <x-input-error :messages="$errors->get('email')" class="mt-2 text-red-400" />
@@ -70,7 +70,6 @@
                         <li>Pastikan Anda memasukkan alamat email yang valid dan terdaftar di sistem kami.</li>
                         <li>Jika Anda lupa kata sandi, gunakan fasilitas <strong>Lupa Kata Sandi</strong> di menu sebelah kiri. Sistem akan mengirimkan tautan pemulihan ke email Anda.</li>
                         <li>Untuk layanan pengaduan atau gangguan teknis air bersih, silakan hubungi Call Center kami di <strong>(0711) 355222</strong>.</li>
-                        <li>Seluruh transaksi resmi hanya dilakukan melalui portal ini dan tidak dipungut biaya tambahan di luar tagihan resmi.</li>
                     </ol>
                 </div>
             </div>
