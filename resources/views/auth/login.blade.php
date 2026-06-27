@@ -10,7 +10,7 @@
 <body class="font-sans antialiased text-gray-900">
 
 <div class="min-h-screen bg-cover bg-center relative flex items-center justify-center" 
-     style="background-image: url('{{ asset('bg-kantor.jpg') }}');">
+     style="background-image: url('{{ asset('bg-kantor.jpeg') }}');">
         
         <div class="absolute inset-0 bg-black/60 z-0"></div>
 
