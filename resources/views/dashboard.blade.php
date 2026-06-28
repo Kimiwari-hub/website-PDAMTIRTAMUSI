@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div x-data="{ tab: 'pengajuan' }" class="py-12 bg-gray-50 min-h-screen">
+    <div x-data="{ tab: 'pengajuan' }" class="py-12 bg-gray-50 min-h-screen relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
             <div class="mb-10">
@@ -30,23 +30,23 @@
                         Formulir Pemasangan Sambungan Baru
                     </h3>
                     
-                    <form action="{{ route('pengajuan.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <form action="{{ route('pengajuan.store') }}" method="POST" enctype="multipart/form-data" id="formPengajuan" class="grid grid-cols-1 md:grid-cols-2 gap-8">
                         @csrf
                         <div class="space-y-6">
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-2">Nama Lengkap Sesuai KTP</label>
-                                <input type="text" name="nama_lengkap" class="w-full bg-gray-50 border-gray-200 rounded-2xl p-4 text-sm focus:ring-blue-600 focus:border-blue-600" required>
+                                <input type="text" name="nama_lengkap" id="nama_lengkap" class="w-full bg-gray-50 border-gray-200 rounded-2xl p-4 text-sm focus:ring-blue-600 focus:border-blue-600" required>
                             </div>
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-2">Alamat Lengkap Pemasangan</label>
-                                <textarea name="alamat_lengkap" rows="4" class="w-full bg-gray-50 border-gray-200 rounded-2xl p-4 text-sm focus:ring-blue-600" required></textarea>
+                                <textarea name="alamat_lengkap" id="alamat_lengkap" rows="4" class="w-full bg-gray-50 border-gray-200 rounded-2xl p-4 text-sm focus:ring-blue-600" required></textarea>
                             </div>
                         </div>
                         
                         <div class="space-y-6">
                             <div>
                                 <label class="block text-sm font-bold text-gray-700 mb-2">Nomor WhatsApp Aktif</label>
-                                <input type="text" name="no_whatsapp" class="w-full bg-gray-50 border-gray-200 rounded-2xl p-4 text-sm focus:ring-blue-600" required>
+                                <input type="text" name="no_whatsapp" id="no_whatsapp" class="w-full bg-gray-50 border-gray-200 rounded-2xl p-4 text-sm focus:ring-blue-600" required>
                             </div>
                             <div class="grid grid-cols-1 gap-4">
                                 <div>
@@ -56,19 +56,19 @@
                                 <div class="mt-4">
                                     <label class="block text-sm font-bold text-gray-700 mb-2">Unggah Foto Kartu Keluarga (KK)</label>
                                     <input type="file" name="kk" class="w-full bg-white border border-dashed border-gray-300 rounded-2xl p-4 text-xs" required>
-                            </div>
+                                </div>
                             </div>
                         </div>
                         
                         <div class="md:col-span-2 pt-6">
-                            <button type="submit" class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-black py-4 px-12 rounded-2xl shadow-lg shadow-blue-200 transition-all">
+                            <button type="button" id="btnPreviewSurat" class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-black py-4 px-12 rounded-2xl shadow-lg shadow-blue-200 transition-all">
                                 Kirim Pengajuan Sekarang
                             </button>
                         </div>
                     </form>
                 </div>
 
-<div x-show="tab === 'status'" x-transition style="display:none">
+                <div x-show="tab === 'status'" x-transition style="display:none">
                     <h3 class="text-xl font-bold text-gray-900 mb-8">Riwayat & Status Pengajuan</h3>
                     <div class="overflow-x-auto rounded-2xl border border-gray-100">
                         <table class="w-full text-left">
@@ -84,21 +84,17 @@
                             <tbody class="divide-y divide-gray-50">
                                 @foreach($riwayat as $item)
                                 <tr class="hover:bg-gray-50/50 transition pt-2 align-top">
-                                    
                                     <td class="p-5 text-sm font-bold text-blue-600 font-mono whitespace-nowrap">
                                         {{ $item->no_resi ?? '-' }}
                                     </td>
-                                    
                                     <td class="p-5 text-sm text-gray-600">
                                         <strong class="text-gray-900">{{ $item->nama_lengkap }}</strong><br>
                                         <span class="text-xs">WA: {{ $item->no_whatsapp }}</span><br>
                                         <span class="text-[11px] text-gray-400">Tgl: {{ $item->created_at->format('d/m/Y') }}</span>
                                     </td>
-                                    
                                     <td class="p-5 text-sm font-medium text-gray-900">
                                         {{ $item->alamat_lengkap }}
                                     </td>
-                                    
                                     <td class="p-5 text-center">
                                         <span class="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest inline-block
                                             @if($item->status == 'Pending') bg-orange-100 text-orange-600 
@@ -109,13 +105,11 @@
                                             {{ $item->status }}
                                         </span>
                                     </td>
-
                                     <td class="p-5 text-sm text-gray-600 italic">
                                         @if($item->catatan_admin)
                                             <span class="text-gray-800 bg-gray-100 px-2 py-1 rounded text-xs block border-l-4 border-blue-500 mb-2">
                                                 "{{ $item->catatan_admin }}"
                                             </span>
-                                            
                                             @if($item->status == 'Pending')
                                                 <a href="{{ route('pengajuan.edit', $item->id) }}" class="inline-block bg-orange-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-orange-600 shadow-sm transition mb-2">
                                                     Perbaiki Berkas
@@ -141,4 +135,122 @@
             </div>
         </div>
     </div>
+
+    <div id="modalPerjanjian" class="hidden fixed inset-0 z-50 bg-black/60 overflow-y-auto flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl relative my-8">
+            <div class="p-8 pb-4">
+                <div class="text-center mb-8 border-b-2 border-gray-800 pb-4">
+                    <h2 class="text-2xl font-extrabold uppercase tracking-wide">Surat Perjanjian Pemasangan Sambungan Air Baru</h2>
+                    <p class="font-bold text-xl text-blue-800 mt-1">PDAM TIRTA MUSI PALEMBANG</p>
+                </div>
+                <div class="space-y-6 text-gray-800 text-sm md:text-base">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="font-bold">Nomor Pengajuan</div>
+                        <div class="col-span-2">: <span class="italic text-gray-500 font-semibold">[Otomatis Dibuat Sistem]</span></div>
+                    </div>
+                    <div>
+                        <h3 class="font-bold border-b border-gray-300 pb-1 mb-2 bg-gray-100 px-2">DATA PEMOHON</h3>
+                        <table class="w-full text-left ml-2">
+                            <tr><td class="w-1/3 py-1">Nama Lengkap</td><td class="w-2/3 py-1">: <span id="preview_nama" class="font-bold uppercase"></span></td></tr>
+                            <tr><td class="py-1">Alamat</td><td class="py-1">: <span id="preview_alamat"></span></td></tr>
+                            <tr><td class="py-1">No. WhatsApp</td><td class="py-1">: <span id="preview_wa"></span></td></tr>
+                            <tr><td class="py-1">Tanggal Pengajuan</td><td class="py-1">: <span class="font-medium">{{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</span></td></tr>
+                        </table>
+                    </div>
+                    <div>
+                        <h3 class="font-bold mb-1 bg-gray-100 px-2">PERNYATAAN PEMOHON</h3>
+                        <p class="text-justify ml-2">Saya yang bertanda tangan di bawah ini menyatakan bahwa seluruh data dan dokumen yang saya unggah pada sistem pengajuan pemasangan sambungan air baru adalah benar dan dapat dipertanggungjawabkan.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-bold mb-1 bg-gray-100 px-2">KETENTUAN PELAYANAN</h3>
+                        <ol class="list-decimal pl-7 space-y-1 text-justify pr-2">
+                            <li>Pemohon bersedia mematuhi seluruh ketentuan pelayanan yang berlaku di PDAM Tirta Musi Palembang.</li>
+                            <li>Pemohon bersedia dilakukan survei lokasi dan verifikasi data sebelum proses pemasangan dilaksanakan.</li>
+                            <li>PDAM Tirta Musi berhak menolak pengajuan apabila ditemukan data atau dokumen yang tidak sesuai.</li>
+                            <li>Pemohon wajib menjaga meter air dan instalasi yang telah dipasang oleh PDAM Tirta Musi.</li>
+                            <li>Pemohon wajib memenuhi kewajiban pembayaran sesuai ketentuan yang berlaku setelah sambungan air aktif.</li>
+                            <li>Segala ketentuan yang belum diatur dalam surat ini akan mengikuti peraturan pelayanan PDAM Tirta Musi yang berlaku.</li>
+                        </ol>
+                    </div>
+                    <div>
+                        <h3 class="font-bold mb-1 bg-gray-100 px-2">PERSETUJUAN</h3>
+                        <p class="text-justify ml-2">Dengan ini saya menyatakan telah membaca, memahami, dan menyetujui seluruh ketentuan yang tercantum dalam surat perjanjian ini sebagai syarat pengajuan pemasangan sambungan air baru. Persetujuan diberikan secara elektronik melalui sistem pada saat pengajuan dilakukan.</p>
+                        <p class="text-justify italic text-xs text-gray-500 mt-4 ml-2">Dokumen ini dibuat dan disetujui secara elektronik melalui sistem pengajuan pemasangan sambungan air baru PDAM Tirta Musi Palembang sehingga tidak memerlukan tanda tangan basah.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-8 py-4 bg-gray-50 border-t border-b border-gray-200">
+                <label class="flex items-start gap-3 cursor-pointer">
+                    <input type="checkbox" id="checkSetuju" class="mt-1 w-6 h-6 text-blue-600 rounded border-gray-400 focus:ring-blue-500 transition duration-200 cursor-pointer">
+                    <span class="text-gray-800 font-bold select-none pt-0.5">Saya telah membaca dan menyetujui seluruh isi Surat Perjanjian di atas.</span>
+                </label>
+            </div>
+            <div class="p-6 flex justify-end gap-3 rounded-b-xl bg-white">
+                <button type="button" id="btnBatal" class="px-6 py-2.5 bg-gray-200 text-gray-800 font-bold rounded-lg hover:bg-gray-300 transition">Batal / Edit Data</button>
+                <button type="button" id="btnFinalSubmit" class="px-6 py-2.5 bg-blue-600 text-white font-bold rounded-lg opacity-50 cursor-not-allowed transition" disabled>Setuju & Kirim Sekarang</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('formPengajuan');
+            const btnPreview = document.getElementById('btnPreviewSurat');
+            const modal = document.getElementById('modalPerjanjian');
+            const btnBatal = document.getElementById('btnBatal');
+            const btnFinalSubmit = document.getElementById('btnFinalSubmit');
+            const checkSetuju = document.getElementById('checkSetuju');
+
+            // Mengambil inputan dari form
+            const inputNama = document.getElementById('nama_lengkap');
+            const inputAlamat = document.getElementById('alamat_lengkap');
+            const inputWa = document.getElementById('no_whatsapp');
+
+            if(btnPreview) {
+                btnPreview.addEventListener('click', function() {
+                    // Validasi apakah form kosong atau belum diisi dengan benar
+                    if (!form.checkValidity()) {
+                        form.reportValidity();
+                        return;
+                    }
+
+                    // Menyuntikkan data pelanggan ke dalam Surat Perjanjian
+                    document.getElementById('preview_nama').textContent = inputNama ? inputNama.value : '-';
+                    document.getElementById('preview_alamat').textContent = inputAlamat ? inputAlamat.value : '-';
+                    document.getElementById('preview_wa').textContent = inputWa ? inputWa.value : '-';
+
+                    // Membuka Modal
+                    modal.classList.remove('hidden');
+                });
+            }
+
+            btnBatal.addEventListener('click', function() {
+                modal.classList.add('hidden');
+                checkSetuju.checked = false;
+                updateSubmitButton(false);
+            });
+
+            checkSetuju.addEventListener('change', function() {
+                updateSubmitButton(this.checked);
+            });
+
+            function updateSubmitButton(isChecked) {
+                if (isChecked) {
+                    btnFinalSubmit.disabled = false;
+                    btnFinalSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+                    btnFinalSubmit.classList.add('hover:bg-blue-700', 'shadow-lg');
+                } else {
+                    btnFinalSubmit.disabled = true;
+                    btnFinalSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+                    btnFinalSubmit.classList.remove('hover:bg-blue-700', 'shadow-lg');
+                }
+            }
+
+            btnFinalSubmit.addEventListener('click', function() {
+                this.textContent = 'Memproses...';
+                this.classList.add('opacity-75', 'cursor-wait');
+                form.submit(); // Mengirimkan form ke database
+            });
+        });
+    </script>
 </x-app-layout>
