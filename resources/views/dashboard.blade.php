@@ -105,27 +105,31 @@
                                             {{ $item->status }}
                                         </span>
                                     </td>
-                                    <td class="p-5 text-sm text-gray-600 italic">
-                                        @if($item->catatan_admin)
-                                            <span class="text-gray-800 bg-gray-100 px-2 py-1 rounded text-xs block border-l-4 border-blue-500 mb-2">
-                                                "{{ $item->catatan_admin }}"
-                                            </span>
-                                            @if($item->status == 'Pending')
-                                                <a href="{{ route('pengajuan.edit', $item->id) }}" class="inline-block bg-orange-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-orange-600 shadow-sm transition mb-2">
-                                                    Perbaiki Berkas
-                                                </a>
-                                            @endif
-                                        @else
-                                            <span class="text-gray-400 text-xs block mb-2">- Tidak ada catatan -</span>
-                                        @endif
+                                     <td class="p-5 text-sm text-gray-600 italic">
+                                     <!-- 1. Tampilkan Catatan Admin (Jika ada) -->
+    @if($item->catatan_admin)
+        <span class="text-gray-800 bg-gray-100 px-2 py-1 rounded text-xs block border-l-4 border-blue-500 mb-2">
+            "{{ $item->catatan_admin }}"
+        </span>
+    @else
+        <span class="text-gray-400 text-xs block mb-2">- Tidak ada catatan -</span>
+    @endif
 
-                                        @if($item->foto_pemasangan)
-                                            <a href="{{ asset('storage/' . $item->foto_pemasangan) }}" target="_blank" class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-200 transition mt-1">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                                                Lihat Berkas Selesai
-                                            </a>
-                                        @endif
-                                    </td>
+    <!-- 2. Tombol Edit (Kini berdiri sendiri, akan selalu muncul jika Pending) -->
+    @if($item->status == 'Pending')
+        <a href="{{ route('pengajuan.edit', $item->id) }}" class="inline-block bg-orange-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-orange-600 shadow-sm transition mb-2">
+            Perbaiki Berkas
+        </a>
+    @endif
+
+    <!-- 3. Tombol Lihat Bukti Selesai -->
+    @if($item->foto_pemasangan)
+        <a href="{{ asset('storage/' . $item->foto_pemasangan) }}" target="_blank" class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-200 transition mt-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            Lihat Berkas Selesai
+        </a>
+    @endif
+</td>
                                 </tr>
                                 @endforeach
                             </tbody>
