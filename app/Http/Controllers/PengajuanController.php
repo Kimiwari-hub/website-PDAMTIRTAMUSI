@@ -95,34 +95,39 @@ class PengajuanController extends Controller
     // ====================================================================
     // FITUR MIDTRANS (AMBIL QRIS)
     // ====================================================================
-    public function getSnapToken(Request $request, $id)
+public function getSnapToken(Request $request, $id)
     {
         $pengajuan = Pengajuan::where('user_id', Auth::id())->findOrFail($id);
         $request->validate(['tipe_bangunan' => 'required|in:Rumah,Ruko']);
 
         $harga = $request->tipe_bangunan == 'Rumah' ? 1500000 : 2500000;
 
-        Config::$serverKey = env('MIDTRANS_SERVER_KEY');
+        Config::$serverKey = config('services.midtrans.server_key');
         Config::$isProduction = false; 
         Config::$isSanitized = true;
         Config::$is3ds = true;
 
-        $params = [
-            'transaction_details' => [
-                'order_id' => $pengajuan->no_resi . '-' . time(),
-                'gross_amount' => $harga,
-            ],
-            'customer_details' => [
-                'first_name' => $pengajuan->nama_lengkap,
-                'phone' => $pengajuan->no_whatsapp,
-            ],
-            'enabled_payments' => ['gopay', 'shopeepay', 'other_qris']
-        ];
+        try {
+            $params = [
+                'transaction_details' => [
+                    'order_id' => $pengajuan->no_resi . '-' . time(),
+                    'gross_amount' => $harga,
+                ],
+                'customer_details' => [
+                    'first_name' => $pengajuan->nama_lengkap,
+                    'phone' => $pengajuan->no_whatsapp,
+                ],
+                'enabled_payments' => ['gopay', 'shopeepay', 'other_qris']
+            ];
 
-        $snapToken = Snap::getSnapToken($params);
-        return response()->json(['snap_token' => $snapToken]);
+            $snapToken = Snap::getSnapToken($params);
+            return response()->json(['snap_token' => $snapToken]);
+            
+        } catch (\Exception $e) {
+            // Jika gagal, berikan respon error yang jelas agar tidak crash
+            return response()->json(['error' => 'Gagal terhubung ke Midtrans: ' . $e->getMessage()], 500);
+        }
     }
-
     // ====================================================================
     // UPLOAD SCREENSHOT (MANUAL)
     // ====================================================================
