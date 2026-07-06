@@ -24,12 +24,15 @@ Route::get('/dashboard', function () {
     $riwayat = Pengajuan::where('user_id', Auth::id())->latest()->get();
     return view('dashboard', compact('riwayat'));
 })->middleware(['auth', 'verified'])->name('dashboard');
-
 // Jalur Customer
 Route::middleware('auth')->group(function () {
     Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
     Route::get('/pengajuan/{id}/edit', [PengajuanController::class, 'edit'])->name('pengajuan.edit');
     Route::post('/pengajuan/{id}/update', [PengajuanController::class, 'update'])->name('pengajuan.update');
+    
+    // Rute untuk mendapatkan QRIS Midtrans
+    Route::post('/pengajuan/{id}/get-snap-token', [PengajuanController::class, 'getSnapToken']);
+    // Rute untuk mengunggah screenshot (Manual)
     Route::post('/pengajuan/{id}/bayar', [PengajuanController::class, 'uploadPembayaran'])->name('pengajuan.bayar');
 });
 

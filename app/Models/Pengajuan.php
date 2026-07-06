@@ -22,6 +22,7 @@ class Pengajuan extends Model
         'catatan_admin',
         'foto_pemasangan',
         'bukti_pembayaran',
+        'tipe_bangunan',
     ];
 
     public function user()

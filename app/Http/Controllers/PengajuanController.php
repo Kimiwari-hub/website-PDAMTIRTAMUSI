@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\Pengajuan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Midtrans\Config;
+use Midtrans\Snap;
 
 class PengajuanController extends Controller
 {
@@ -42,7 +44,6 @@ class PengajuanController extends Controller
     {
         $pengajuan = Pengajuan::where('user_id', Auth::id())->findOrFail($id);
 
-        // PERBAIKAN 1: Izinkan edit jika statusnya Pending ATAU Ditolak
         if (!in_array($pengajuan->status, ['Pending', 'Ditolak'])) {
             abort(403, 'Akses ditolak. Pengajuan yang sudah diproses tidak dapat diedit.');
         }
@@ -82,7 +83,6 @@ class PengajuanController extends Controller
             $data['kk'] = $request->file('kk')->store('pengajuan/kk', 'public');
         }
 
-        // Jika pelanggan memperbaiki berkas yang Ditolak, kembalikan statusnya ke Pending
         if ($pengajuan->status === 'Ditolak') {
             $data['status'] = 'Pending';
         }
@@ -93,38 +93,67 @@ class PengajuanController extends Controller
     }
 
     // ====================================================================
-    // FITUR BARU: UPLOAD BUKTI PEMBAYARAN OLEH PELANGGAN
+    // FITUR MIDTRANS (AMBIL QRIS)
+    // ====================================================================
+    public function getSnapToken(Request $request, $id)
+    {
+        $pengajuan = Pengajuan::where('user_id', Auth::id())->findOrFail($id);
+        $request->validate(['tipe_bangunan' => 'required|in:Rumah,Ruko']);
+
+        $harga = $request->tipe_bangunan == 'Rumah' ? 1500000 : 2500000;
+
+        Config::$serverKey = env('MIDTRANS_SERVER_KEY');
+        Config::$isProduction = false; 
+        Config::$isSanitized = true;
+        Config::$is3ds = true;
+
+        $params = [
+            'transaction_details' => [
+                'order_id' => $pengajuan->no_resi . '-' . time(),
+                'gross_amount' => $harga,
+            ],
+            'customer_details' => [
+                'first_name' => $pengajuan->nama_lengkap,
+                'phone' => $pengajuan->no_whatsapp,
+            ],
+            'enabled_payments' => ['gopay', 'shopeepay', 'other_qris']
+        ];
+
+        $snapToken = Snap::getSnapToken($params);
+        return response()->json(['snap_token' => $snapToken]);
+    }
+
+    // ====================================================================
+    // UPLOAD SCREENSHOT (MANUAL)
     // ====================================================================
     public function uploadPembayaran(Request $request, $id)
     {
         $pengajuan = Pengajuan::where('user_id', Auth::id())->findOrFail($id);
 
-        // Pastikan hanya pengajuan yang sudah "Disetujui" yang bisa bayar
         if ($pengajuan->status !== 'Disetujui') {
             abort(403, 'Anda belum bisa mengunggah pembayaran.');
         }
 
         $request->validate([
-            'bukti_pembayaran' => 'required|image|mimes:jpeg,png,jpg|max:3072', // Maksimal 3MB
+            'tipe_bangunan' => 'required|in:Rumah,Ruko',
+            'bukti_pembayaran' => 'required|image|mimes:jpeg,png,jpg|max:3072', 
         ], [
-            'bukti_pembayaran.required' => 'Anda harus memilih foto bukti pembayaran terlebih dahulu!',
-            'bukti_pembayaran.image' => 'File harus berupa foto/gambar.',
+            'tipe_bangunan.required' => 'Pilih tipe bangunan terlebih dahulu!',
+            'bukti_pembayaran.required' => 'Anda harus mengunggah screenshot bukti pembayaran!',
         ]);
 
-        // Hapus bukti lama jika pelanggan mengunggah ulang
         if ($pengajuan->bukti_pembayaran) {
             Storage::disk('public')->delete($pengajuan->bukti_pembayaran);
         }
 
-        // Simpan foto bukti pembayaran ke folder storage
         $path = $request->file('bukti_pembayaran')->store('pengajuan/pembayaran', 'public');
         
         $pengajuan->update([
+            'tipe_bangunan' => $request->tipe_bangunan,
             'bukti_pembayaran' => $path,
-            // Otomatis berikan notifikasi ke Admin di kolom catatan
-            'catatan_admin' => 'Pelanggan telah mengunggah bukti pembayaran. Silakan periksa dan verifikasi untuk lanjut ke Proses Pemasangan.'
+            'catatan_admin' => 'Pelanggan telah membayar via QRIS dan mengunggah Screenshot (Tipe: '.$request->tipe_bangunan.'). Silakan periksa buktinya.'
         ]);
 
-        return redirect()->back()->with('success', 'Bukti pembayaran berhasil diunggah! Mohon tunggu verifikasi dari admin.');
+        return redirect()->back()->with('success', 'Screenshot bukti berhasil diunggah! Mohon tunggu verifikasi admin.');
     }
 }

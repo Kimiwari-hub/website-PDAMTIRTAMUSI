@@ -149,30 +149,58 @@
                                             </a>
                                         @endif
 
-                                        <!-- 3. Form Upload Bukti Pembayaran (Muncul Jika Disetujui) -->
+                                        <!-- 3. Form Hibrida (Midtrans + Upload Manual) -->
                                         @if($item->status == 'Disetujui' || $item->status == 'Proses Pemasangan' || $item->status == 'Selesai')
                                             
                                             <!-- Jika Belum Ada Bukti Pembayaran -->
                                             @if(!$item->bukti_pembayaran && $item->status == 'Disetujui')
-                                                <div class="mt-3 p-3 bg-blue-50 rounded-xl border border-blue-200 shadow-inner">
-                                                    <p class="text-xs text-blue-800 font-black mb-2 leading-tight">🎉 Berkas Disetujui! Silakan Unggah Bukti Bayar:</p>
+                                                <div class="mt-4 p-4 bg-blue-50 rounded-2xl border border-blue-200 shadow-inner">
+                                                    <div class="text-center mb-4">
+                                                        <p class="text-sm text-blue-900 font-black mb-1">🎉 Berkas Disetujui!</p>
+                                                        <p class="text-[11px] text-blue-700 font-medium">Langkah 1: Bayar via QRIS. Langkah 2: Unggah Screenshot.</p>
+                                                    </div>
                                                     
-                                                    <!-- Pastikan route 'pengajuan.bayar' sudah Anda tambahkan di web.php -->
-                                                    <form action="{{ route('pengajuan.bayar', $item->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-2">
+                                                    <!-- FORM: Mengirim Tipe Bangunan dan File Foto ke Controller -->
+                                                    <form action="{{ route('pengajuan.bayar', $item->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-3">
                                                         @csrf
-                                                        <input type="file" name="bukti_pembayaran" required class="text-[10px] w-full bg-white border border-blue-300 rounded-lg p-1.5 focus:ring-blue-500">
-                                                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold py-2 px-3 rounded-lg shadow-sm w-full transition">Upload Pembayaran</button>
+                                                        
+                                                        <!-- Pilihan Tipe Bangunan -->
+                                                        <div>
+                                                            <label class="block text-[11px] font-bold text-blue-900 mb-1">Pilih Tipe Pemasangan</label>
+                                                            <select id="tipe_bangunan_{{ $item->id }}" name="tipe_bangunan" required class="w-full bg-white border border-blue-300 rounded-lg p-2 text-xs focus:ring-blue-500 text-gray-700">
+                                                                <option value="" disabled selected>-- Pilih Tipe & Harga --</option>
+                                                                <option value="Rumah">Rumah Tinggal - Rp 1.500.000</option>
+                                                                <option value="Ruko">Ruko / Usaha - Rp 2.500.000</option>
+                                                            </select>
+                                                        </div>
+
+                                                        <!-- Tombol Tampilkan QRIS Midtrans -->
+                                                        <button type="button" onclick="bayarMidtrans({{ $item->id }})" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-3 rounded-lg shadow-sm w-full transition flex justify-center items-center gap-2">
+                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                                                            Tampilkan QRIS Midtrans
+                                                        </button>
+
+                                                        <div class="border-t border-blue-200 my-1"></div>
+
+                                                        <!-- Upload Bukti Manual -->
+                                                        <div>
+                                                            <label class="block text-[11px] font-bold text-blue-900 mb-1">Unggah Screenshot Bukti Bayar</label>
+                                                            <input type="file" name="bukti_pembayaran" required class="text-[10px] w-full bg-white border border-blue-300 rounded-lg p-1.5 focus:ring-blue-500">
+                                                        </div>
+
+                                                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2.5 px-3 rounded-lg shadow-md w-full transition">Kirim Bukti Pembayaran</button>
                                                     </form>
                                                 </div>
                                             
                                             <!-- Jika Bukti Pembayaran Sudah Ada -->
                                             @elseif($item->bukti_pembayaran)
-                                                <div class="mt-2 p-2.5 bg-green-50 rounded-xl border border-green-200 flex flex-col items-center text-center">
-                                                    <span class="inline-block text-[10px] font-black text-green-700 mb-1 uppercase tracking-widest flex items-center gap-1">
+                                                <div class="mt-3 p-3 bg-green-50 rounded-xl border border-green-200 flex flex-col items-center text-center">
+                                                    <span class="inline-block text-[10px] font-black text-green-700 mb-0.5 uppercase tracking-widest flex items-center gap-1">
                                                         <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
-                                                        Bayar Terkirim
+                                                        Menunggu Verifikasi Admin
                                                     </span>
-                                                    <a href="{{ asset('storage/' . $item->bukti_pembayaran) }}" target="_blank" class="text-[11px] text-blue-600 hover:text-blue-800 hover:underline font-bold">
+                                                    <span class="text-[10px] text-green-600 font-bold">({{ $item->tipe_bangunan ?? 'Tipe Belum Dipilih' }})</span>
+                                                    <a href="{{ asset('storage/' . $item->bukti_pembayaran) }}" target="_blank" class="text-[11px] text-blue-600 hover:text-blue-800 hover:underline font-bold mt-1 bg-white px-2 py-1 rounded border border-blue-100">
                                                         Lihat Bukti Anda
                                                     </a>
                                                 </div>
@@ -254,9 +282,12 @@
         </div>
     </div>
 
-    <!-- JAVASCRIPT MODAL -->
+    <!-- JAVASCRIPT MODAL & MIDTRANS -->
+    <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ env('MIDTRANS_CLIENT_KEY') }}"></script>
+    
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            // Logika untuk Form Pengajuan & Surat Perjanjian
             const form = document.getElementById('formPengajuan');
             const btnPreview = document.getElementById('btnPreviewSurat');
             const modal = document.getElementById('modalPerjanjian');
@@ -283,15 +314,19 @@
                 });
             }
 
-            btnBatal.addEventListener('click', function() {
-                modal.classList.add('hidden');
-                checkSetuju.checked = false;
-                updateSubmitButton(false);
-            });
+            if(btnBatal) {
+                btnBatal.addEventListener('click', function() {
+                    modal.classList.add('hidden');
+                    if(checkSetuju) checkSetuju.checked = false;
+                    updateSubmitButton(false);
+                });
+            }
 
-            checkSetuju.addEventListener('change', function() {
-                updateSubmitButton(this.checked);
-            });
+            if(checkSetuju) {
+                checkSetuju.addEventListener('change', function() {
+                    updateSubmitButton(this.checked);
+                });
+            }
 
             function updateSubmitButton(isChecked) {
                 if (isChecked) {
@@ -305,11 +340,51 @@
                 }
             }
 
-            btnFinalSubmit.addEventListener('click', function() {
-                this.textContent = 'Memproses...';
-                this.classList.add('opacity-75', 'cursor-wait');
-                form.submit();
-            });
+            if(btnFinalSubmit) {
+                btnFinalSubmit.addEventListener('click', function() {
+                    this.textContent = 'Memproses...';
+                    this.classList.add('opacity-75', 'cursor-wait');
+                    form.submit();
+                });
+            }
         });
+
+        // Logika untuk Tombol Midtrans
+        function bayarMidtrans(id) {
+            let tipe = document.getElementById('tipe_bangunan_' + id).value;
+            if(!tipe) {
+                alert('Silakan pilih tipe pemasangan terlebih dahulu!');
+                return;
+            }
+
+            // Meminta Token Snap dari Controller
+            fetch(`/pengajuan/${id}/get-snap-token`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ tipe_bangunan: tipe })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Munculkan Pop-up Midtrans
+                window.snap.pay(data.snap_token, {
+                    onSuccess: function(result){
+                        alert("Pembayaran berhasil disimulasikan! Silakan unggah screenshot bukti pembayaran Anda di kolom bawah, lalu klik 'Kirim Bukti Pembayaran'.");
+                    },
+                    onPending: function(result){
+                        alert("Menunggu pembayaran Anda!");
+                    },
+                    onError: function(result){
+                        alert("Pembayaran gagal atau dibatalkan.");
+                    }
+                })
+            })
+            .catch(error => {
+                alert("Terjadi kesalahan. Pastikan Midtrans Client & Server Key sudah diatur di .env");
+                console.error("Error Midtrans:", error);
+            });
+        }
     </script>
 </x-app-layout>
