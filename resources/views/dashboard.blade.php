@@ -7,6 +7,29 @@
                 <p class="text-gray-500 mt-2 font-medium">Lengkapi pengajuan sambungan baru atau pantau status permohonan Anda.</p>
             </div>
 
+            <!-- ================= NOTIFIKASI BERHASIL / ERROR ================= -->
+            @if(session('success'))
+                <div class="mb-8 bg-green-50 border-l-4 border-green-500 p-4 rounded-r-xl shadow-sm flex items-center gap-3">
+                    <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <p class="text-green-800 font-bold text-sm">{{ session('success') }}</p>
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="mb-8 bg-red-50 border-l-4 border-red-500 p-4 rounded-r-xl shadow-sm">
+                    <div class="flex items-center gap-2 mb-2">
+                        <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span class="font-bold text-red-800 text-sm">Gagal mengunggah data:</span>
+                    </div>
+                    <ul class="list-disc list-inside text-red-700 font-medium text-xs ml-2">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+            <!-- ================= END NOTIFIKASI ================= -->
+
             <div class="flex space-x-8 border-b border-gray-200 mb-10">
                 <button @click="tab = 'pengajuan'" 
                     :class="tab === 'pengajuan' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-400 hover:text-gray-600'"
@@ -24,6 +47,7 @@
 
             <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-10">
                 
+                <!-- TAB 1: PENGAJUAN BARU -->
                 <div x-show="tab === 'pengajuan'" x-transition>
                     <h3 class="text-xl font-bold text-gray-900 mb-8 flex items-center gap-3">
                         <span class="w-2 h-8 bg-blue-600 rounded-full"></span>
@@ -68,6 +92,7 @@
                     </form>
                 </div>
 
+                <!-- TAB 2: STATUS PENGAJUAN -->
                 <div x-show="tab === 'status'" x-transition style="display:none">
                     <h3 class="text-xl font-bold text-gray-900 mb-8">Riwayat & Status Pengajuan</h3>
                     <div class="overflow-x-auto rounded-2xl border border-gray-100">
@@ -96,7 +121,7 @@
                                         {{ $item->alamat_lengkap }}
                                     </td>
                                     <td class="p-5 text-center">
-                                        <span class="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest inline-block
+                                        <span class="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest inline-block shadow-sm
                                             @if($item->status == 'Pending') bg-orange-100 text-orange-600 
                                             @elseif($item->status == 'Disetujui') bg-green-100 text-green-600 
                                             @elseif($item->status == 'Proses Pemasangan') bg-purple-100 text-purple-700
@@ -105,31 +130,63 @@
                                             {{ $item->status }}
                                         </span>
                                     </td>
-                                     <td class="p-5 text-sm text-gray-600 italic">
-                                     <!-- 1. Tampilkan Catatan Admin (Jika ada) -->
-    @if($item->catatan_admin)
-        <span class="text-gray-800 bg-gray-100 px-2 py-1 rounded text-xs block border-l-4 border-blue-500 mb-2">
-            "{{ $item->catatan_admin }}"
-        </span>
-    @else
-        <span class="text-gray-400 text-xs block mb-2">- Tidak ada catatan -</span>
-    @endif
+                                    
+                                    <td class="p-5 text-sm text-gray-600 italic align-top">
+                                        
+                                        <!-- 1. Tampilkan Catatan Admin (Jika ada) -->
+                                        @if($item->catatan_admin)
+                                            <span class="text-gray-800 bg-gray-100 px-2 py-1 rounded text-xs block border-l-4 border-blue-500 mb-2 font-medium">
+                                                "{{ $item->catatan_admin }}"
+                                            </span>
+                                        @else
+                                            <span class="text-gray-400 text-xs block mb-2">- Tidak ada catatan -</span>
+                                        @endif
 
-    <!-- 2. Tombol Edit (Kini berdiri sendiri, akan selalu muncul jika Pending) -->
-    @if($item->status == 'Pending')
-        <a href="{{ route('pengajuan.edit', $item->id) }}" class="inline-block bg-orange-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-orange-600 shadow-sm transition mb-2">
-            Perbaiki Berkas
-        </a>
-    @endif
+                                        <!-- 2. Tombol Edit (Muncul jika Pending ATAU Ditolak) -->
+                                        @if($item->status == 'Pending' || $item->status == 'Ditolak')
+                                            <a href="{{ route('pengajuan.edit', $item->id) }}" class="inline-flex justify-center bg-orange-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs hover:bg-orange-600 shadow-sm transition mb-2 w-full text-center">
+                                                Perbaiki Berkas
+                                            </a>
+                                        @endif
 
-    <!-- 3. Tombol Lihat Bukti Selesai -->
-    @if($item->foto_pemasangan)
-        <a href="{{ asset('storage/' . $item->foto_pemasangan) }}" target="_blank" class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-200 transition mt-1">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-            Lihat Berkas Selesai
-        </a>
-    @endif
-</td>
+                                        <!-- 3. Form Upload Bukti Pembayaran (Muncul Jika Disetujui) -->
+                                        @if($item->status == 'Disetujui' || $item->status == 'Proses Pemasangan' || $item->status == 'Selesai')
+                                            
+                                            <!-- Jika Belum Ada Bukti Pembayaran -->
+                                            @if(!$item->bukti_pembayaran && $item->status == 'Disetujui')
+                                                <div class="mt-3 p-3 bg-blue-50 rounded-xl border border-blue-200 shadow-inner">
+                                                    <p class="text-xs text-blue-800 font-black mb-2 leading-tight">🎉 Berkas Disetujui! Silakan Unggah Bukti Bayar:</p>
+                                                    
+                                                    <!-- Pastikan route 'pengajuan.bayar' sudah Anda tambahkan di web.php -->
+                                                    <form action="{{ route('pengajuan.bayar', $item->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-2">
+                                                        @csrf
+                                                        <input type="file" name="bukti_pembayaran" required class="text-[10px] w-full bg-white border border-blue-300 rounded-lg p-1.5 focus:ring-blue-500">
+                                                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold py-2 px-3 rounded-lg shadow-sm w-full transition">Upload Pembayaran</button>
+                                                    </form>
+                                                </div>
+                                            
+                                            <!-- Jika Bukti Pembayaran Sudah Ada -->
+                                            @elseif($item->bukti_pembayaran)
+                                                <div class="mt-2 p-2.5 bg-green-50 rounded-xl border border-green-200 flex flex-col items-center text-center">
+                                                    <span class="inline-block text-[10px] font-black text-green-700 mb-1 uppercase tracking-widest flex items-center gap-1">
+                                                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                                                        Bayar Terkirim
+                                                    </span>
+                                                    <a href="{{ asset('storage/' . $item->bukti_pembayaran) }}" target="_blank" class="text-[11px] text-blue-600 hover:text-blue-800 hover:underline font-bold">
+                                                        Lihat Bukti Anda
+                                                    </a>
+                                                </div>
+                                            @endif
+                                        @endif
+
+                                        <!-- 4. Tombol Lihat Bukti Selesai dari Admin -->
+                                        @if($item->foto_pemasangan)
+                                            <a href="{{ asset('storage/' . $item->foto_pemasangan) }}" target="_blank" class="inline-flex justify-center items-center gap-1 bg-blue-50 text-blue-700 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-200 transition mt-2 w-full text-center">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                                Lihat Bukti Pemasangan
+                                            </a>
+                                        @endif
+                                    </td>
                                 </tr>
                                 @endforeach
                             </tbody>
@@ -140,6 +197,7 @@
         </div>
     </div>
 
+    <!-- MODAL SURAT PERJANJIAN -->
     <div id="modalPerjanjian" class="hidden fixed inset-0 z-50 bg-black/60 overflow-y-auto flex items-center justify-center p-4">
         <div class="bg-white rounded-xl shadow-2xl w-full max-w-3xl relative my-8">
             <div class="p-8 pb-4">
@@ -196,6 +254,7 @@
         </div>
     </div>
 
+    <!-- JAVASCRIPT MODAL -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const form = document.getElementById('formPengajuan');
@@ -205,25 +264,21 @@
             const btnFinalSubmit = document.getElementById('btnFinalSubmit');
             const checkSetuju = document.getElementById('checkSetuju');
 
-            // Mengambil inputan dari form
             const inputNama = document.getElementById('nama_lengkap');
             const inputAlamat = document.getElementById('alamat_lengkap');
             const inputWa = document.getElementById('no_whatsapp');
 
             if(btnPreview) {
                 btnPreview.addEventListener('click', function() {
-                    // Validasi apakah form kosong atau belum diisi dengan benar
                     if (!form.checkValidity()) {
                         form.reportValidity();
                         return;
                     }
 
-                    // Menyuntikkan data pelanggan ke dalam Surat Perjanjian
                     document.getElementById('preview_nama').textContent = inputNama ? inputNama.value : '-';
                     document.getElementById('preview_alamat').textContent = inputAlamat ? inputAlamat.value : '-';
                     document.getElementById('preview_wa').textContent = inputWa ? inputWa.value : '-';
 
-                    // Membuka Modal
                     modal.classList.remove('hidden');
                 });
             }
@@ -253,7 +308,7 @@
             btnFinalSubmit.addEventListener('click', function() {
                 this.textContent = 'Memproses...';
                 this.classList.add('opacity-75', 'cursor-wait');
-                form.submit(); // Mengirimkan form ke database
+                form.submit();
             });
         });
     </script>

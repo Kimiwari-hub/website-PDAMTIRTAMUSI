@@ -30,6 +30,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
     Route::get('/pengajuan/{id}/edit', [PengajuanController::class, 'edit'])->name('pengajuan.edit');
     Route::post('/pengajuan/{id}/update', [PengajuanController::class, 'update'])->name('pengajuan.update');
+    Route::post('/pengajuan/{id}/bayar', [PengajuanController::class, 'uploadPembayaran'])->name('pengajuan.bayar');
 });
 
 // Jalur Khusus Admin

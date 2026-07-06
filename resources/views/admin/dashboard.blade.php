@@ -20,7 +20,6 @@
             </div>
 
             <!-- WIDGET ANALITIK (OVERVIEW CARDS) -->
-            <!-- Catatan: Angka di sini saat ini bersifat statis (UI) untuk mempercantik tata letak. Anda bisa menghubungkannya ke Controller nanti -->
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
                 
                 <!-- Card 1: Total Pengajuan -->
@@ -43,7 +42,6 @@
                         <div>
                             <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Menunggu Verifikasi</p>
                             <h3 class="text-3xl font-black text-slate-800">
-                                <!-- Hitung manual jika memungkinkan, atau tampilkan teks -->
                                 <span class="text-orange-600">Cek</span>
                             </h3>
                         </div>
@@ -157,7 +155,7 @@
                                         </div>
                                     </td>
                                     
-                                    <!-- Dokumen -->
+                                    <!-- Dokumen (Termasuk Bukti Pembayaran) -->
                                     <td class="px-6 py-4 text-center">
                                         <div class="flex items-center justify-center gap-2">
                                             @if($item->ktp)
@@ -166,7 +164,10 @@
                                             @if($item->kk)
                                                 <a href="{{ asset('storage/'.$item->kk) }}" target="_blank" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold rounded border border-slate-200 transition-colors" title="Lihat KK">KK</a>
                                             @endif
-                                            @if(!$item->ktp && !$item->kk)
+                                            @if($item->bukti_pembayaran)
+                                                <a href="{{ asset('storage/'.$item->bukti_pembayaran) }}" target="_blank" class="px-2.5 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-bold rounded border border-emerald-200 transition-colors shadow-sm" title="Lihat Bukti Bayar">BAYAR</a>
+                                            @endif
+                                            @if(!$item->ktp && !$item->kk && !$item->bukti_pembayaran)
                                                 <span class="text-xs text-rose-400 italic font-medium">Tidak ada berkas</span>
                                             @endif
                                         </div>
