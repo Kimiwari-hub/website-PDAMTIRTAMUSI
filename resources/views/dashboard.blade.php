@@ -381,9 +381,9 @@
                     }
                 })
             })
-            .catch(error => {
-                alert("Terjadi kesalahan. Pastikan Midtrans Client & Server Key sudah diatur di .env");
+.catch(error => {
                 console.error("Error Midtrans:", error);
+                alert("Error Asli: " + error); // Ini akan memunculkan pesan error yang sebenarnya
             });
         }
     </script>
