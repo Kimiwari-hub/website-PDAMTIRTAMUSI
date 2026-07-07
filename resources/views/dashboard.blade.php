@@ -349,7 +349,6 @@
             }
         });
 
-        // Logika untuk Tombol Midtrans
         function bayarMidtrans(id) {
             let tipe = document.getElementById('tipe_bangunan_' + id).value;
             if(!tipe) {
@@ -357,33 +356,49 @@
                 return;
             }
 
-            // Meminta Token Snap dari Controller
+            // Ganti tombol jadi loading agar tahu proses berjalan
+            let btn = event.currentTarget;
+            let originalText = btn.innerHTML;
+            btn.innerHTML = 'Memproses...';
+            btn.disabled = true;
+
             fetch(`/pengajuan/${id}/get-snap-token`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    'Accept': 'application/json', // INI WAJIB ADA AGAR LARAVEL TIDAK KIRIM HTML
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                 },
                 body: JSON.stringify({ tipe_bangunan: tipe })
             })
-            .then(response => response.json())
-            .then(data => {
-                // Munculkan Pop-up Midtrans
-                window.snap.pay(data.snap_token, {
-                    onSuccess: function(result){
-                        alert("Pembayaran berhasil disimulasikan! Silakan unggah screenshot bukti pembayaran Anda di kolom bawah, lalu klik 'Kirim Bukti Pembayaran'.");
-                    },
-                    onPending: function(result){
-                        alert("Menunggu pembayaran Anda!");
-                    },
-                    onError: function(result){
-                        alert("Pembayaran gagal atau dibatalkan.");
-                    }
-                })
+            .then(async response => {
+                // Jika server gagal (misal 404, 419, 500)
+                if (!response.ok) {
+                    let errText = await response.text();
+                    console.error("DETAIL ERROR DARI SERVER:", errText);
+                    throw new Error("SERVER ERROR " + response.status + ". Silakan cek Console (F12).");
+                }
+                return response.json();
             })
-.catch(error => {
-                console.error("Error Midtrans:", error);
-                alert("Error Asli: " + error); // Ini akan memunculkan pesan error yang sebenarnya
+            .then(data => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                
+                if(data.snap_token) {
+                    window.snap.pay(data.snap_token, {
+                        onSuccess: function(result){ alert("Pembayaran disimulasikan!"); },
+                        onPending: function(result){ alert("Menunggu pembayaran!"); },
+                        onError: function(result){ alert("Pembayaran gagal/batal."); }
+                    });
+                } else {
+                    alert("Token Midtrans kosong dari server!");
+                }
+            })
+            .catch(error => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                console.error("Error Sistem:", error);
+                alert(error.message); // Ini akan menampilkan angka error aslinya!
             });
         }
     </script>
